@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechHub Browser Compatibility Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #4a5568;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #e2e8f0;
+        }
+        
+        .test-section.passed {
+            border-left-color: #48bb78;
+            background: #f0fff4;
+        }
+        
+        .test-section.failed {
+            border-left-color: #f56565;
+            background: #fff5f5;
+        }
+        
+        .test-section.warning {
+            border-left-color: #ed8936;
+            background: #fffaf0;
+        }
+        
+        .test-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .test-status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .status-passed {
+            background: #48bb78;
+            color: white;
+        }
+        
+        .status-failed {
+            background: #f56565;
+            color: white;
+        }
+        
+        .status-warning {
+            background: #ed8936;
+            color: white;
+        }
+        
+        .test-description {
+            color: #718096;
+            margin-bottom: 15px;
+        }
+        
+        .test-details {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+        
+        .browser-info {
+            background: #ebf8ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .browser-info h3 {
+            margin-top: 0;
+            color: #2b6cb0;
+        }
+        
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .feature-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .recommendation {
+            background: #fef5e7;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #ed8936;
+            margin-top: 30px;
+        }
+        
+        .recommendation h3 {
+            margin-top: 0;
+            color: #c05621;
+        }
+        
+        .test-button {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 0.9em;
+        }
+        
+        .test-button:hover {
+            background: #3182ce;
+        }
+        
+        .test-button:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 TechHub Browser Compatibility Test</h1>
+        
+        <div class="browser-info">
+            <h3>🌐 Browser Information</h3>
+            <div id="browserInfo">Detecting browser...</div>
+        </div>
+        
+        <div id="testResults">
+            <div class="test-section">
+                <div class="test-title">
+                    <span>⏳</span>
+                    Running compatibility tests...
+                </div>
+            </div>
+        </div>
+        
+        <div class="recommendation">
+            <h3>💡 Recommendations</h3>
+            <div id="recommendations">
+                <p>Test results will appear here...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Browser compatibility detection
+        const BrowserSupport = {
+            localStorage: typeof(Storage) !== "undefined",
+            notifications: 'Notification' in window,
+            serviceWorker: 'serviceWorker' in navigator,
+            audio: typeof Audio !== 'undefined',
+            async: typeof Promise !== 'undefined',
+            classes: (function() { 
+                try { 
+                    eval('class Test {}'); 
+                    return true; 
+                } catch(e) { 
+                    return false; 
+                } 
+            })(),
+            templateLiterals: (function() { 
+                try { 
+                    return eval('`test`') === 'test'; 
+                } catch(e) { 
+                    return false; 
+                } 
+            })(),
+            fetch: typeof fetch !== 'undefined',
+            webSocket: typeof WebSocket !== 'undefined'
+        };
+
+        // Browser detection
+        function getBrowserInfo() {
+            const userAgent = navigator.userAgent;
+            let browser = 'Unknown';
+            let version = 'Unknown';
+            
+            if (userAgent.indexOf('Chrome') > -1) {
+                browser = 'Chrome';
+                version = userAgent.match(/Chrome\/(\d+)/)[1];
+            } else if (userAgent.indexOf('Firefox') > -1) {
+                browser = 'Firefox';
+                version = userAgent.match(/Firefox\/(\d+)/)[1];
+            } else if (userAgent.indexOf('Safari') > -1 && userAgent.indexOf('Chrome') === -1) {
+                browser = 'Safari';
+                version = userAgent.match(/Version\/(\d+)/)[1];
+            } else if (userAgent.indexOf('Edge') > -1) {
+                browser = 'Edge';
+                version = userAgent.match(/Edge\/(\d+)/)[1];
+            } else if (userAgent.indexOf('MSIE') > -1 || userAgent.indexOf('Trident') > -1) {
+                browser = 'Internet Explorer';
+                version = userAgent.match(/MSIE (\d+)/) ? userAgent.match(/MSIE (\d+)/)[1] : '11';
+            }
+            
+            return { browser, version, userAgent };
+        }
+
+        // Run compatibility tests
+        function runTests() {
+            const browserInfo = getBrowserInfo();
+            const results = [];
+            
+            // Test localStorage
+            results.push({
+                name: 'localStorage',
+                title: '💾 Local Storage',
+                description: 'Required for data persistence and cross-device synchronization',
+                passed: BrowserSupport.localStorage,
+                details: BrowserSupport.localStorage ? 
+                    'localStorage is supported' : 
+                    'localStorage is not supported - this will break core functionality'
+            });
+            
+            // Test Notifications
+            results.push({
+                name: 'notifications',
+                title: '🔔 Web Notifications',
+                description: 'Desktop notifications for new orders and updates',
+                passed: BrowserSupport.notifications,
+                details: BrowserSupport.notifications ? 
+                    'Web Notifications API is supported' : 
+                    'Web Notifications API is not supported - will fall back to toast notifications'
+            });
+            
+            // Test Service Workers
+            results.push({
+                name: 'serviceWorker',
+                title: '⚙️ Service Workers',
+                description: 'Background processing and offline functionality',
+                passed: BrowserSupport.serviceWorker,
+                details: BrowserSupport.serviceWorker ? 
+                    'Service Workers are supported' : 
+                    'Service Workers are not supported - background features will be limited'
+            });
+            
+            // Test Audio
+            results.push({
+                name: 'audio',
+                title: '🔊 Audio API',
+                description: 'Notification sounds',
+                passed: BrowserSupport.audio,
+                details: BrowserSupport.audio ? 
+                    'Audio API is supported' : 
+                    'Audio API is not supported - notification sounds will be disabled'
+            });
+            
+            // Test Async/Await
+            results.push({
+                name: 'async',
+                title: '⏱️ Async/Await',
+                description: 'Modern JavaScript features for better performance',
+                passed: BrowserSupport.async,
+                details: BrowserSupport.async ? 
+                    'Async/await is supported' : 
+                    'Async/await is not supported - will use older Promise syntax'
+            });
+            
+            // Test ES6 Classes
+            results.push({
+                name: 'classes',
+                title: '🏗️ ES6 Classes',
+                description: 'Modern JavaScript class syntax',
+                passed: BrowserSupport.classes,
+                details: BrowserSupport.classes ? 
+                    'ES6 Classes are supported' : 
+                    'ES6 Classes are not supported - will use function constructors'
+            });
+            
+            // Test Template Literals
+            results.push({
+                name: 'templateLiterals',
+                title: '📝 Template Literals',
+                description: 'Modern string interpolation',
+                passed: BrowserSupport.templateLiterals,
+                details: BrowserSupport.templateLiterals ? 
+                    'Template literals are supported' : 
+                    'Template literals are not supported - will use string concatenation'
+            });
+            
+            // Test Fetch API
+            results.push({
+                name: 'fetch',
+                title: '🌐 Fetch API',
+                description: 'Modern HTTP requests',
+                passed: BrowserSupport.fetch,
+                details: BrowserSupport.fetch ? 
+                    'Fetch API is supported' : 
+                    'Fetch API is not supported - will use XMLHttpRequest'
+            });
+            
+            // Test WebSocket
+            results.push({
+                name: 'webSocket',
+                title: '🔌 WebSocket',
+                description: 'Real-time communication (future feature)',
+                passed: BrowserSupport.webSocket,
+                details: BrowserSupport.webSocket ? 
+                    'WebSocket is supported' : 
+                    'WebSocket is not supported - real-time features will be limited'
+            });
+            
+            return { browserInfo, results };
+        }
+
+        // Display results
+        function displayResults(testData) {
+            const { browserInfo, results } = testData;
+            
+            // Display browser info
+            document.getElementById('browserInfo').innerHTML = `
+                <p><strong>Browser:</strong> ${browserInfo.browser} ${browserInfo.version}</p>
+                <p><strong>User Agent:</strong> ${browserInfo.userAgent}</p>
+            `;
+            
+            // Display test results
+            const testResultsDiv = document.getElementById('testResults');
+            testResultsDiv.innerHTML = '';
+            
+            results.forEach(result => {
+                const section = document.createElement('div');
+                section.className = `test-section ${result.passed ? 'passed' : 'failed'}`;
+                
+                section.innerHTML = `
+                    <div class="test-title">
+                        <span>${result.title}</span>
+                        <span class="test-status ${result.passed ? 'status-passed' : 'status-failed'}">
+                            ${result.passed ? 'PASSED' : 'FAILED'}
+                        </span>
+                    </div>
+                    <div class="test-description">${result.description}</div>
+                    <div class="test-details">${result.details}</div>
+                `;
+                
+                testResultsDiv.appendChild(section);
+            });
+            
+            // Generate recommendations
+            generateRecommendations(results, browserInfo);
+        }
+
+        // Generate recommendations
+        function generateRecommendations(results, browserInfo) {
+            const failedTests = results.filter(r => !r.passed);
+            const criticalTests = results.filter(r => !r.passed && ['localStorage'].includes(r.name));
+            
+            let recommendations = '';
+            
+            if (criticalTests.length > 0) {
+                recommendations += `
+                    <p><strong>❌ Critical Issues:</strong> Your browser has critical compatibility issues that will prevent the application from working properly.</p>
+                    <p><strong>Recommendation:</strong> Please update to a modern browser like Chrome, Firefox, Safari, or Edge.</p>
+                `;
+            } else if (failedTests.length > 0) {
+                recommendations += `
+                    <p><strong>⚠️ Minor Issues:</strong> Your browser has some compatibility issues, but the core functionality should work.</p>
+                    <p><strong>Recommendation:</strong> Consider updating your browser for the best experience.</p>
+                `;
+            } else {
+                recommendations += `
+                    <p><strong>✅ Excellent Compatibility:</strong> Your browser supports all features perfectly!</p>
+                    <p><strong>Recommendation:</strong> You're all set to use TechHub with full functionality.</p>
+                `;
+            }
+            
+            // Browser-specific recommendations
+            if (browserInfo.browser === 'Internet Explorer') {
+                recommendations += `
+                    <p><strong>🚨 Internet Explorer Warning:</strong> IE is no longer supported by Microsoft. Please upgrade to Edge or another modern browser.</p>
+                `;
+            } else if (parseInt(browserInfo.version) < 60 && browserInfo.browser === 'Chrome') {
+                recommendations += `
+                    <p><strong>📈 Chrome Update:</strong> Consider updating Chrome to version 60+ for better performance.</p>
+                `;
+            }
+            
+            document.getElementById('recommendations').innerHTML = recommendations;
+        }
+
+        // Test notification permission
+        function testNotificationPermission() {
+            if (BrowserSupport.notifications) {
+                Notification.requestPermission().then(permission => {
+                    alert(`Notification permission: ${permission}`);
+                });
+            } else {
+                alert('Notifications are not supported in this browser');
+            }
+        }
+
+        // Test localStorage
+        function testLocalStorage() {
+            if (BrowserSupport.localStorage) {
+                try {
+                    localStorage.setItem('test', 'test');
+                    localStorage.removeItem('test');
+                    alert('localStorage test passed!');
+                } catch (e) {
+                    alert('localStorage test failed: ' + e.message);
+                }
+            } else {
+                alert('localStorage is not supported');
+            }
+        }
+
+        // Run tests when page loads
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                const testData = runTests();
+                displayResults(testData);
+            }, 500);
+        });
+
+        // Make test functions globally available
+        window.testNotificationPermission = testNotificationPermission;
+        window.testLocalStorage = testLocalStorage;
+    </script>
+</body>
+</html> 
